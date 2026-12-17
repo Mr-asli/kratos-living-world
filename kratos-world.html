@@ -6,27 +6,26 @@
 <title>Kratos 3D Living README</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0d1117; color:#c9d1d9; font-family: monospace; overflow:hidden; }
-  #readme { position:absolute; top:0; left:0; width:100%; height:100%; padding:40px; pointer-events:none; z-index:1; }
-  #readme h1 { font-size:34px; color:#fff; margin-bottom:10px; }
-  #readme p, #readme li { font-size:16px; color:#8b949e; line-height:2.2; transition: transform 0.15s, color 0.15s; }
-  .word { display:inline-block; transition: transform 0.15s ease, color 0.15s; }
-  .word.hit { transform: translateY(-18px) rotate(12deg) scale(1.2); color:#e74c3c; text-shadow:0 0 12px #e74c3c; }
+  html, body { width:100%; height:100%; background:#0d1117; color:#c9d1d9; font-family: monospace; overflow:hidden; }
+  #readme { position:absolute; inset:0; padding:40px 20px; z-index:3; pointer-events:none; overflow:hidden; }
+  #readme h1 { font-size:28px; color:#fff; margin-bottom:12px; }
+  #readme p { font-size:15px; color:#8b949e; line-height:2.2; margin-bottom:16px; }
+  .word { display:inline-block; transition: transform 0.2s ease, color 0.2s; }
+  .word.hit { transform: translateY(-20px) rotate(10deg) scale(1.25); color:#e74c3c; text-shadow:0 0 12px #e74c3c; }
   .word.thrown { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); color:#f39c12; }
-  #kratos3d { position:absolute; bottom:0; left:0; width:180px; height:260px; z-index:2; pointer-events:none; filter: drop-shadow(0 0 10px rgba(231,76,60,0.6)); }
-  #shockwave { position:fixed; left:0; top:0; width:100px; height:100px; border:3px solid #e74c3c; border-radius:50%; opacity:0; pointer-events:none; z-index:3; transform:translate(-50%,-50%); }
+  #scene { position:absolute; inset:0; z-index:1; }
+  #hud { position:fixed; top:12px; right:12px; z-index:10; background:#161b22; border:1px solid #30363d; border-radius:8px; padding:8px 14px; font-size:12px; color:#58a6ff; }
+  #shockwave { position:fixed; width:140px; height:140px; border:3px solid #e74c3c; border-radius:50%; opacity:0; pointer-events:none; z-index:4; transform:translate(-50%,-50%); }
   #shockwave.active { animation: shock 0.6s ease-out forwards; }
   @keyframes shock {
     0% { opacity:1; transform:translate(-50%,-50%) scale(0.2); }
     100% { opacity:0; transform:translate(-50%,-50%) scale(3); }
   }
-  #hud { position:fixed; top:10px; right:10px; z-index:10; background:#161b22; border:1px solid #30363d; border-radius:8px; padding:8px 14px; font-size:12px; color:#58a6ff; }
 </style>
 </head>
 <body>
 
-<div id="hud">Kratos is alive…</div>
-
+<div id="hud">Loading Kratos 3D…</div>
 <div id="readme">
   <h1>KRATOS - THE LIVING README (3D)</h1>
   <p>Kratos lives between the lines of this README. He walks on words, jumps over headings, runs across paragraphs, lifts letters and throws them around. The text is alive.</p>
@@ -35,9 +34,8 @@
   <h1>Norse World</h1>
   <p>The Leviathan Axe strikes the words. The text shakes. The world is cold. The Spartan is eternal.</p>
 </div>
-
+<div id="scene"></div>
 <div id="shockwave"></div>
-<img id="kratos3d" src="assets/kratos.glb" style="display:none" />
 
 <script type="importmap">
 {
@@ -52,71 +50,77 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// شکستن متن‌ها به کلمه‌های جدا برای تعامل
+// شکستن متن‌ها به کلمات
 document.querySelectorAll('#readme p, #readme h1').forEach(el => {
   el.innerHTML = el.innerText.split(' ').map(w => `<span class="word">${w}</span>`).join(' ');
 });
 const wordEls = Array.from(document.querySelectorAll('.word'));
 
-// صحنه Three.js
+// صحنه
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0d1117);
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
-camera.position.set(0, 2.5, 8);
+camera.position.set(0, 2.2, 6);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.domElement.style.position = 'fixed';
-renderer.domElement.style.top = '0';
-renderer.domElement.style.left = '0';
-renderer.domElement.style.zIndex = '2';
-renderer.domElement.style.pointerEvents = 'none';
-document.body.appendChild(renderer.domElement);
+document.getElementById('scene').appendChild(renderer.domElement);
 
-// نورپردازی برفی
-scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-const keyLight = new THREE.DirectionalLight(0xfff0e0, 1.5);
-keyLight.position.set(5, 10, 7);
-keyLight.castShadow = true;
-scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0x5577cc, 0.8);
-rimLight.position.set(-5, 5, -5);
-scene.add(rimLight);
+// نور
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const key = new THREE.DirectionalLight(0xfff0e0, 1.6);
+key.position.set(5, 8, 6);
+key.castShadow = true;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x5577cc, 0.9);
+rim.position.set(-6, 4, -5);
+scene.add(rim);
 
-// برف سه‌بعدی
+// زمین
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -1.3;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// برف
 const snowGeo = new THREE.BufferGeometry();
-const snowCount = 1500;
+const snowCount = 1800;
 const snowPos = new Float32Array(snowCount * 3);
-for (let i = 0; i < snowCount * 3; i++) snowPos[i] = (Math.random() - 0.5) * 40;
+for (let i = 0; i < snowCount * 3; i++) snowPos[i] = (Math.random() - 0.5) * 30;
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
 const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.8 }));
 scene.add(snow);
 
-// لود کریتوس GLB
+// لود کریتوس
 let kratos = null;
+const hud = document.getElementById('hud');
 const loader = new GLTFLoader();
 loader.load('assets/kratos.glb', (gltf) => {
   kratos = gltf.scene;
-  kratos.scale.set(1.2, 1.2, 1.2);
-  kratos.position.set(0, -1.2, 0);
+  // نرمال‌سازی مقیاس و قرارگیری
+  const box = new THREE.Box3().setFromObject(kratos);
+  const size = box.getSize(new THREE.Vector3());
+  const scale = 3 / Math.max(size.x, size.y, size.z);
+  kratos.scale.setScalar(scale);
+  const center = box.getCenter(new THREE.Vector3());
+  kratos.position.sub(center.multiplyScalar(scale));
+  kratos.position.y += 1.0;
   kratos.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(kratos);
-  document.getElementById('hud').textContent = 'Kratos loaded — 3D';
+  hud.textContent = 'Kratos 3D loaded ✅';
+}, undefined, (err) => {
+  hud.textContent = 'GLB load error: ' + err.message;
 });
 
-// دوربین و وضعیت حرکت
-let time = 0;
-let swingTimer = 0;
-let swingActive = false;
-let state = 'walk';
-let stateTimer = 0;
-
-const hud = document.getElementById('hud');
+// ذرات موج ضربه
 const shockwave = document.getElementById('shockwave');
-
 function triggerShock(x, y) {
   shockwave.style.left = x + 'px';
   shockwave.style.top = y + 'px';
@@ -125,77 +129,70 @@ function triggerShock(x, y) {
   shockwave.classList.add('active');
 }
 
-// انیمیشن حمله با تبر: کلمه‌ها رو می‌زنه و پرت می‌کنه
+// ضربه تبر به کلمه‌ها
+let swingActive = false, swingTimer = 0;
 function axeStrike() {
-  swingActive = true;
-  swingTimer = 0;
-
-  // انتخاب چند کلمه نزدیک به موقعیت کریتوس
-  const screenX = window.innerWidth / 2;
-  const screenY = window.innerHeight * 0.75;
-  triggerShock(screenX, screenY);
+  swingActive = true; swingTimer = 0;
+  const sx = window.innerWidth / 2;
+  const sy = window.innerHeight * 0.72;
+  triggerShock(sx, sy);
 
   let hitCount = 0;
   wordEls.forEach(w => {
-    const rect = w.getBoundingClientRect();
-    const dist = Math.hypot(rect.left - screenX, rect.top - screenY);
-    if (dist < 260) {
+    const r = w.getBoundingClientRect();
+    const d = Math.hypot(r.left - sx, r.top - sy);
+    if (d < 260) {
       hitCount++;
       w.classList.add('hit');
       setTimeout(() => {
         w.classList.remove('hit');
         w.classList.add('thrown');
         w.style.setProperty('--tx', (Math.random() - 0.5) * 400 + 'px');
-        w.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+        w.style.setProperty('--ty', (Math.random() - 0.5) * 220 + 'px');
         w.style.setProperty('--rot', (Math.random() - 0.5) * 120 + 'deg');
         setTimeout(() => {
           w.classList.remove('thrown');
           w.style.setProperty('--tx', '0px');
           w.style.setProperty('--ty', '0px');
           w.style.setProperty('--rot', '0deg');
-        }, 1200);
-      }, 200);
+        }, 1300);
+      }, 180);
     }
   });
-
   hud.textContent = `Axe strike! ${hitCount} words hit`;
 }
 
 // حلقه اصلی
 const clock = new THREE.Clock();
+let time = 0, state = 'walk', stateTimer = 0;
+
 function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.1);
   time += delta;
   stateTimer -= delta;
 
-  // تغییر حالت ناگهانی: راه رفتن / دویدن / ضربه زدن
   if (stateTimer <= 0) {
     const r = Math.random();
-    if (r < 0.2) { state = 'sprint'; stateTimer = 1.5 + Math.random() * 2; }
-    else if (r < 0.5) { state = 'walk'; stateTimer = 3 + Math.random() * 4; }
+    if (r < 0.25) { state = 'sprint'; stateTimer = 1.5 + Math.random() * 2; }
+    else if (r < 0.6) { state = 'walk'; stateTimer = 2 + Math.random() * 3; }
     else { state = 'idle'; stateTimer = 1 + Math.random() * 2; }
   }
 
   if (kratos) {
-    // حرکت کاراکتر روی خطوط متن (پایین صفحه)
-    const speed = state === 'sprint' ? 3.5 : state === 'walk' ? 1.2 : 0;
-    kratos.position.x += Math.sin(time * 0.8) * speed * delta * 2;
+    const speed = state === 'sprint' ? 3.2 : state === 'walk' ? 1.1 : 0;
+    kratos.position.x += Math.sin(time * 0.9) * speed * delta * 2.2;
+    if (kratos.position.x > 3.5) kratos.position.x = -3.5;
+    if (kratos.position.x < -3.5) kratos.position.x = 3.5;
 
-    // محدوده حرکت
-    if (kratos.position.x > 4) kratos.position.x = -4;
-    if (kratos.position.x < -4) kratos.position.x = 4;
+    kratos.rotation.y = Math.sin(time * 0.9) * 0.35;
+    kratos.position.y = 1.0 + Math.abs(Math.sin(time * (state === 'sprint' ? 11 : 5))) * (state === 'idle' ? 0.02 : 0.12);
 
-    // چرخش و حالت بدن
-    kratos.rotation.y = Math.sin(time * 0.8) * 0.4;
-    kratos.position.y = -1.2 + Math.abs(Math.sin(time * (state === 'sprint' ? 10 : 5))) * (state === 'idle' ? 0.02 : 0.12);
-
-    // انیمیشن ضربه با تبر
     if (swingActive) {
       swingTimer += delta;
       const p = Math.min(swingTimer / 0.4, 1);
-      kratos.rotation.z = Math.sin(p * Math.PI) * 0.5;
-      kratos.rotation.x = -Math.sin(p * Math.PI) * 0.3;
+      kratos.rotation.z = Math.sin(p * Math.PI) * 0.55;
+      kratos.rotation.x = -Math.sin(p * Math.PI) * 0.35;
       if (swingTimer > 0.4) {
         swingActive = false;
         kratos.rotation.z = 0;
@@ -203,21 +200,17 @@ function animate() {
       }
     }
 
-    // هر ۲.۵ ثانیه یه ضربه تبر می‌زنه
-    if (!swingActive && Math.random() < 0.01) {
-      axeStrike();
-    }
+    if (!swingActive && Math.random() < 0.012) axeStrike();
   }
 
-  // بارش برف
   const pos = snow.geometry.attributes.position;
   for (let i = 1; i < pos.count * 3; i += 3) {
     pos.array[i] -= 0.05;
-    if (pos.array[i] < -5) pos.array[i] = 15;
+    if (pos.array[i] < -2) pos.array[i] = 14;
   }
   pos.needsUpdate = true;
 
-  camera.lookAt(0, 0.5, 0);
+  camera.lookAt(0, 0.8, 0);
   renderer.render(scene, camera);
 }
 animate();
